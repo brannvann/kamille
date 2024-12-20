@@ -7,6 +7,7 @@ import subprocess
 import tkinter.ttk as ttk
 
 from issue_info import getIssueInfo
+from db_conn import db_conn
 
 class NewsBrowser(tk.Tk):
     settings = {
@@ -19,6 +20,7 @@ class NewsBrowser(tk.Tk):
     def __init__(self, screenName = None, baseName = None, className = "Tk", useTk = True, sync = False, use = None):
         super().__init__(screenName, baseName, className, useTk, sync, use)
         self.title('Старости спорта')
+        self.conn = db_conn(dbname='oldsport.db')
         self.LoadSettings()
         self.BuildUI()
         if 'workdir' in self.settings.keys() :
@@ -97,10 +99,12 @@ class NewsBrowser(tk.Tk):
             for fname in files:
                 fpath = os.path.join(root, fname)
                 issue = getIssueInfo(fname)
+                self.conn.saveIssue(issue, fname, fpath)
                 self.treew.insert("", tk.END, values=(issue['name'], issue['year'], issue['month'], issue['day'], 
                     issue['number'], issue['number2'], issue['ext'], fpath))
             pass
         pass
+        self.conn.commit()
         return
 
 

@@ -1,3 +1,4 @@
+# функция возвращает информацию о номере газеты или журнала (название, год, месяц, день и пр) по имени файла
 def getIssueInfo(filename:str):
     issue = {
         'name' : '-',
@@ -12,13 +13,13 @@ def getIssueInfo(filename:str):
     isNameFound = False
     dateStringOffset = 0
     names = ['Советский спорт -', 'Советский спорт', 'Красный спорт', 'Известия спорта', 'Всевобуч и спорт', 'Спортивная жизнь России -',  
-             'Къ спорту','Русскiй спортъ', 'Спортъ', 'Спорт' ]
+             'Къ спорту','Русскiй спортъ', 'Русский спорт', 'Спортъ', 'Спорт' ]
     for name in names:
         if filename.find(name) == 0:
             isNameFound = True
             dateStringOffset = len(name.split(' '))
             issue['name'] = name.replace('-','').strip()
-            if name in ('Русскiй спортъ', 'Спортъ'):
+            if name in ('Русскiй спортъ', 'Русский спорт', 'Спортъ'):
                 filename = filename.replace('.', '-', 2).replace(',','').replace('№','№ ', 1)
             break
         pass

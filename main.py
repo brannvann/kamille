@@ -39,26 +39,15 @@ class NewsBrowser(tk.Tk):
             return False
         return True
 
-    def onListBoxClick(self, event):
-        cs = self.papers.curselection()
-        fpath = self.papers.get(cs)
+    def onTableClick(self, event):
+        curitem = self.treew.focus()
+        fpath = self.treew.item(curitem)['values'][-1]
         #mb.showinfo("путь к файлу", fpath)
         subprocess.call(('xdg-open', fpath))
         pass
 
-    def onTableClick(self, event):
-        curitem = self.treew.focus()
-        fpath = self.treew.item(curitem)['values'][-1]
-        #fpath = self.papers.get(cs)
-        mb.showinfo("путь к файлу", fpath)
-        subprocess.call(('xdg-open', fpath))
-        pass
-
     def onTableBtnRelease(self, event):
-        cols = []
-        for indx in range(1,9):
-            cols.append(self.treew.column(f'#{indx}','width'))
-        pass
+        cols = [self.treew.column(f'#{indx}','width') for indx in range(1,9)]
         self.settings['column_width'] = cols
         self.SaveSetting()
 
@@ -71,11 +60,8 @@ class NewsBrowser(tk.Tk):
         self.columnconfigure(1,weight=1)
         self.browse = tk.Button(self, text='задать каталог', command=self.BrowseFolder)
         self.folder = tk.Entry(self)
-        self.papers = tk.Listbox(self)
         self.browse.grid(row=0, column=0, sticky=tk.W)
         self.folder.grid(row=0, column=1, sticky=tk.W+tk.E)
-        #self.papers.grid(row=1, column=0, columnspan=2, sticky='nswe')
-        self.papers.bind('<Double-1>', self.onListBoxClick)
         columns = ("#1", "#2", "#3", "#4", "#5", "#6","#7", "#8", "#9")
         self.treew = ttk.Treeview(self, show='headings', columns=columns)
         self.treew.heading("#1", text = 'Название')
@@ -110,7 +96,6 @@ class NewsBrowser(tk.Tk):
         for root, dirs, files in os.walk(dirpath):
             for fname in files:
                 fpath = os.path.join(root, fname)
-                self.papers.insert(tk.END, fpath)
                 issue = getIssueInfo(fname)
                 self.treew.insert("", tk.END, values=(issue['name'], issue['year'], issue['month'], issue['day'], 
                     issue['number'], issue['number2'], issue['ext'], fpath))

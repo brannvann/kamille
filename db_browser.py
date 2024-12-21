@@ -54,19 +54,19 @@ class DbSqlite3Browser(ttk.Frame):
         self.label2.grid(row=0, column=2, sticky=tk.E)
         self.year = ttk.Combobox(self)
         self.year.grid(row=0, column=3, sticky=tk.E)
-        self.year.bind('<<ComboboxSelected>>', lambda event: self.updateData)
+        self.year.bind('<<ComboboxSelected>>', lambda event: self.updateData())
 
         self.label3 = ttk.Label(self, text='месяц ')
         self.label3.grid(row=0, column=4, sticky=tk.E)
         self.month = ttk.Combobox(self)
         self.month.grid(row=0, column=5, sticky=tk.E)
-        self.month.bind('<<ComboboxSelected>>', lambda event: .updateData)
+        self.month.bind('<<ComboboxSelected>>', lambda event: self.updateData())
 
         self.label4 = ttk.Label(self, text='день ')
         self.label4.grid(row=0, column=6, sticky=tk.E)
         self.day = ttk.Combobox(self)
         self.day.grid(row=0, column=7, sticky=tk.E)
-        self.day.bind('<<ComboboxSelected>>', lambda event: self.updateData)
+        self.day.bind('<<ComboboxSelected>>', lambda event: self.updateData())
 
         self.label5 = ttk.Label(self, text='лимит ')
         self.label5.grid(row=0, column=8, sticky=tk.E)

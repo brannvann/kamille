@@ -32,6 +32,8 @@ class db_conn:
         pass
 
     def saveIssue(self, issueInfo, autocommit=False)->bool:
+        filename = issueInfo['filename']
+        filepath = issueInfo['path']
         sql = f"""
             SELECT id FROM issues
             WHERE filename = '{filename}' AND filepath='{filepath}' 

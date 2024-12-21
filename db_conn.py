@@ -23,14 +23,15 @@ class db_conn:
                 number  TEXT,
                 number2 TEXT,
                 filename TEXT,
-                filepath TEXT
+                filepath TEXT,
+                ext TEXT
             )
         """
         cursor.execute(sql)
         self.connection.commit()
         pass
 
-    def saveIssue(self, issueInfo, filename, filepath, autocommit=False)->bool:
+    def saveIssue(self, issueInfo, autocommit=False)->bool:
         sql = f"""
             SELECT id FROM issues
             WHERE filename = '{filename}' AND filepath='{filepath}' 
@@ -44,6 +45,8 @@ class db_conn:
             day = issueInfo['day']
             number = issueInfo['number']
             number2 = issueInfo['number2']
+            filename = issueInfo['filename']
+            filepath = issueInfo['path']
             ins = f"""
                 INSERT INTO issues (name, year, month, day, number, number2, filename, filepath)
                 VALUES(?, ?, ?, ?, ?, ?, ?, ?)
@@ -58,6 +61,82 @@ class db_conn:
     def commit(self):
         self.connection.commit()
         return
+    
+    def getIssueNames(self):
+        sql = "SELECT DISTINCT name FROM issues"
+        cursor = self.connection.cursor()
+        names = ['все']
+        for row in cursor.execute(sql):
+            names.append(row[0])
+        return names
+    
+    def getYears(self, name):
+        sql = "SELECT DISTINCT year FROM issues WHERE id > 0"
+        if name and (name != 'все'):
+            sql = f"{sql} AND name='{name}'"
+        cursor = self.connection.cursor()
+        #years = ['все'].append([row[0] for row in cursor.execute(sql)])
+        years = ['все']
+        for row in cursor.execute(sql):
+            years.append(row[0])
+        return years
+    
+    def getMonths(self, name, year):
+        sql = "SELECT DISTINCT month FROM issues WHERE id > 0"
+        if name and (name != 'все'):
+            sql = f"{sql} AND name='{name}' "
+        if year and (year != 'все'):
+            sql = f"{sql} AND year='{year}'"
+        cursor = self.connection.cursor()
+        months = ['все']
+        for row in cursor.execute(sql):
+            months.append(row[0])
+        return months
+    
+    def getDays(self, name, year, month):
+        sql = "SELECT DISTINCT day FROM issues WHERE id > 0"
+        if name and (name != 'все'):
+            sql = f"{sql} AND name='{name}' "
+        if year and (year != 'все'):
+            sql = f"{sql} AND year='{year}' "
+        if month and (month != 'все'):
+            sql = f"{sql} AND month='{month}' "
+        cursor = self.connection.cursor()
+        days = ['все']
+        for row in cursor.execute(sql):
+            days.append(row[0])
+        return days
 
+    def loadIssues(self, name=None, year=None, month=None, day=None, limit=100):
+        issues = []
+        sql = """ 
+            SELECT id, name, year, month, day, number, number2, filename, filepath, ext
+            FROM issues
+            WHERE id > 0 """
+        if name and (name != 'все'):
+            sql = f"{sql} AND name='{name}' "
+        if year and (year != 'все'):
+            sql = f"{sql} AND year='{year}' "
+        if month and (month != 'все'):
+            sql = f"{sql} AND month='{month}' "
+        if day and (day != 'все'):
+            sql = f"{sql} AND day='{day}' "
+        if limit:
+            sql = f"{sql} LIMIT {limit}"
+        cursor = self.connection.cursor()
+        for row in cursor.execute(sql):
+            issues.append({ 
+                'name' : row[1],
+                'year' : row[2],            
+                'month' : row[3],            
+                'day' : row[4],            
+                'number' : row[5],            
+                'number2' : row[6],            
+                'filename' : row[7],            
+                'path' : row[8],
+                'ext' : row[9]            
+            })
+        pass
+        return issues
 
 

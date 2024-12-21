@@ -1,5 +1,5 @@
 # функция возвращает информацию о номере газеты или журнала (название, год, месяц, день и пр) по имени файла
-def getIssueInfo(filename:str):
+def getIssueInfo(filename:str, filepath:str):
     issue = {
         'name' : '-',
         'year' : '-',
@@ -8,6 +8,8 @@ def getIssueInfo(filename:str):
         'number' : '-',
         'number2' : '-',
         'ext' : 'pdf',
+        'filename' : filename,
+        'path' : filepath,
         'size' : 0
     }
     isNameFound = False
@@ -22,7 +24,6 @@ def getIssueInfo(filename:str):
             isNameFound = True
             splitname = name.split(' ')
             dateStringOffset = len(splitname)
-            #name = name.replace('-','').strip()
             issue['name'] = name.replace('-','').strip()
             if name in ('Русскiй спортъ', 'Русский спорт', 'Спортъ'):
                 filename = filename.replace('.', '-', 2).replace(',','').replace('№','№ ', 1)

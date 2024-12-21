@@ -99,7 +99,7 @@ class NewsBrowser(tk.Tk):
             for fname in files:
                 fpath = os.path.join(root, fname)
                 issue = getIssueInfo(fname)
-                self.conn.saveIssue(issue, fname, fpath)
+                #self.conn.saveIssue(issue, fname, fpath)
                 self.treew.insert("", tk.END, values=(issue['name'], issue['year'], issue['month'], issue['day'], 
                     issue['number'], issue['number2'], issue['ext'], fpath))
             pass

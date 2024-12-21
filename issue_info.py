@@ -12,15 +12,22 @@ def getIssueInfo(filename:str):
     }
     isNameFound = False
     dateStringOffset = 0
-    names = ['Советский спорт -', 'Советский спорт', 'Красный спорт', 'Известия спорта', 'Всевобуч и спорт', 'Спортивная жизнь России -',  
-             'Къ спорту','Русскiй спортъ', 'Русский спорт', 'Спортъ', 'Спорт' ]
+    names = ['Советский спорт -', 'Советский спорт', 'Красный спорт. Приложение Фото хроника -',
+             'Красный спорт -', 'Красный спорт', 'Известия спорта', 'Всевобуч и спорт', 
+             'Спортивная жизнь России -', 'Физкультура и спорт -', 'Физкультура и спорт –',
+             'Къ спорту','Русскiй спортъ', 'Русский спорт', 
+             'Спортъ', 'Спорт' ]
     for name in names:
         if filename.find(name) == 0:
             isNameFound = True
-            dateStringOffset = len(name.split(' '))
+            splitname = name.split(' ')
+            dateStringOffset = len(splitname)
+            #name = name.replace('-','').strip()
             issue['name'] = name.replace('-','').strip()
             if name in ('Русскiй спортъ', 'Русский спорт', 'Спортъ'):
                 filename = filename.replace('.', '-', 2).replace(',','').replace('№','№ ', 1)
+            if name in ('Красный спорт -', 'Красный спорт. Приложение Фото хроника -'):
+                filename = filename.replace('-', '~', 1).replace('-',' № ', 1).replace('~','-')
             break
         pass
     pass

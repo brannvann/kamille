@@ -7,45 +7,118 @@ def getIssueInfo(filename:str, filepath:str):
         'day' : '-',
         'number' : '-',
         'number2' : '-',
-        'ext' : 'pdf',
+        'ext' : '-',
         'filename' : filename,
         'path' : filepath,
         'size' : 0
     }
-    isNameFound = False
-    dateStringOffset = 0
-    names = ['Советский спорт -', 'Советский спорт', 'Красный спорт. Приложение Фото хроника -',
-             'Красный спорт -', 'Красный спорт', 'Известия спорта', 'Всевобуч и спорт', 
-             'Спортивная жизнь России -', 'Физкультура и спорт -', 'Физкультура и спорт –',
-             'Къ спорту','Русскiй спортъ', 'Русский спорт', 
-             'Спортъ', 'Спорт' ]
-    for name in names:
-        if filename.find(name) == 0:
-            isNameFound = True
-            splitname = name.split(' ')
-            dateStringOffset = len(splitname)
-            issue['name'] = name.replace('-','').strip()
-            if name in ('Русскiй спортъ', 'Русский спорт', 'Спортъ'):
-                filename = filename.replace('.', '-', 2).replace(',','').replace('№','№ ', 1)
-            if name in ('Красный спорт -', 'Красный спорт. Приложение Фото хроника -'):
-                filename = filename.replace('-', '~', 1).replace('-',' № ', 1).replace('~','-')
+    #  ----------------------- nameformat: формат для разных вариантов имени файла ----------------
+    #   маска                           (текст) 
+    #   название                        (текст)
+    #   замена символа на пробел,       (текст или None)
+    #   позиция начала даты             (смещение) 
+    #   разделитель в дате              (символ)
+    #   признак наличия номера          (boolean)
+    #   позиция номера                  (смещение)
+    #   признак наличия сквоз. номера   (boolean)
+    #   позиция сквозного номера        (смещение)
+    #  --------------------------------------------------------------------------------------------
+    # Советский спорт - 1963-001.pdf
+    # Советский спорт. Футбол-Хоккей - 1967-49.pdf
+    # Советский спорт. Футбол - 1963-42.pdf
+    # Советский спорт 1947-02-15 № 013 (01305).pdf" 
+    # Красный спорт в ГЦОЛИФК им. Сталина - 1937-01 (24.05).pdf
+    # Красный спорт. Приложение Фото хроника - 1933-003.pdf
+    # Красный спорт на горно-лыжном празднике - 1934-01.pdf
+    # Красный спорт на слете мастеров ВЦСПС - 1934 (01.03).pdf
+    # Красный спорт на Спартакиаде техникумов физкультуры - 1934-01.pdf
+    # Красный спорт на слете физкультурников Бауманского района - 1934 (28.04).pdf
+    # Красный спорт - 1924-004.pdf
+    # Известия спорта 1922-07-07 № 1.pdf
+    # Къ спорту 1911-12-03 № 01.pdf
+    # Русскiй спортъ 1912.01.22, №04.pdf
+    # Русский спорт 1919.02.09, №06.pdf
+    # Спортивная жизнь России - 1982-10.pdf
+    # Спортивные игры 1959, 01 (044).pdf
+    # Спортъ 1902.01.26, №04.pdf
+    # Физкультура и спорт – 1945-01.pdf
+    # Физкультура и спорт - 1938-21-22.pdf
+    # Стадион здоровья - 020 (из ФИС - 1980-10).pdf
+    # Всевобуч и спорт 1923-08-04 № 20.pdf
+    # Спорт 1923-09-29 № 28.pdf
+    # Циклист : иллюстрированный журнал всех видов спорта, автомобилизма и фотографии : Выпуски за 1895 год 1895, № 2.pdf
+    # ФИС_1984_07. Есть 40 стр. из 40_Clean.djvu
+    # Выпуски за 1924 год 1924, № 7.pdf
+    # LA_1961_02.pdf
+    "СЭ_2016-01-11 № 001 (6945).pdf"
+    nameformat = [ 
+        ('Советский спорт -', 'Советский спорт', '-', 2, None, True, 3, False,    None ),
+        ('Советский спорт. Футбол-Хоккей -',  'Советский спорт Футбол-Хоккей',   '-',    4, None, True, 5, False,    None ),
+        ('Советский спорт. Футбол -',   'Советский спорт Футбол', '-', 3, None, True, 4, False,    None ),
+        ('Советский спорт ', 'Советский спорт', None, 2, '-',  True, 4, True, 5 ),
+        ('Красный спорт в ГЦОЛИФК им. Сталина -', 'Красный спорт', '-', 6, None, True, 7, False,    None ),
+        ('Красный спорт. Приложение Фото хроника -', 'Красный спорт', '-', 5, None, True, 6, False,    None ),
+        ('Красный спорт на горно-лыжном празднике -', 'Красный спорт', '-', 6, None, True, 7, False,    None ),
+        ('Красный спорт на слете мастеров ВЦСПС -', 'Красный спорт', '-', 6, None, True, 7, False,    None ),
+        ('Красный спорт на Спартакиаде техникумов физкультуры -', 'Красный спорт', '-', 6, None, True, 7, False,    None ),
+        ('Красный спорт на слете физкультурников Бауманского района -', 'Красный спорт',  '-',    7, None, False, -1, False,    None ),
+        ('Красный спорт -', 'Красный спорт',  '-', 2, None, True, 3, False,  None ),
+        ('Красный спорт ',  'Красный спорт',  None, 2, '-',  True, 4, True, 5 ),   
+        ('Известия спорта ', 'Известия спорта', None, 2, '-',  True, 4, True, 5 ),   
+        ('Къ спорту ', 'Къ спорту', None,   2, '-', True, 4, False,     -1 ),   
+        ('Русскiй спортъ ', 'Русскiй спортъ', ',', 2, '-',  True, 3, True,     5 ),   
+        ('Русский спорт ', 'Русский спорт', ',', 2, '-',  True, 3, True,     5 ),   
+        ('Спортивная жизнь России -', 'Спортивная жизнь России', None,  4, '-',  False, -1, False, -1 ),   
+        ('Спортивные игры', 'Спортивные игры', ',', 2, '=',  True, 3, True, 4 ),   
+        ('Спортъ', 'Спортъ', ',',  1, '-', True, 2, False, -1 ), 
+        ('Физкультура и спорт –', 'Физкультура и спорт', ',',  4, '=',  True, 5, False, -1 ), 
+        ('Физкультура и спорт', 'Физкультура и спорт', ',',  3, '=',  True, 4, False, -1 ), 
+        ('Стадион здоровья', 'Стадион здоровья ФиС', ')',  7, '-',  True, 3, True, 3 ), 
+        ('Всевобуч и спорт', 'Всевобуч и спорт', None,  3, '-',  True, 5, False, -1 ), 
+        ('Спорт ', 'Спорт', None,  1, '-',  True, 3, False, -1 ), 
+        ('Циклист : ', 'Циклист', None,  13, '=',  True, 17, False, -1 ), 
+        ('ФИС_', 'Физкультура и спорт', '_',  1, '=',  True, 2, False, -1 ), 
+        (' Выпуски за ', 'Известия физической культуры', None,  3, '=',  True, 7, False, -1 ), 
+        ('LA_', 'Лёгкая атлетика', '_',  1, '=',  True, 2, False, -1 ), 
+        ('СЭ_', 'Спорт экспресс', '_',  1, '-',  True, 3, True, 4 ), 
+
+    ]
+    for mask, name, rep_symbol, date_pos, date_splitter, isNumber, number_pos, isNumber2, number2_pos in nameformat:
+        if filename.find(mask) == 0:
+            issue['name'] = name
+            issue['ext'] = filename.split('.')[-1]
+            if mask in ('Русскiй спортъ ', 'Русский спорт ', 'Спортъ'):
+                filename = filename.replace('.', '-', 2)
+            if mask in ('Физкультура и спорт'):
+                filename = filename.replace('-', ' ', 2)
+            if mask in ('Физкультура и спорт –'):
+                filename = filename.replace('-', ' ', 1)
+            dot_count = filename.count('.')
+            filename = filename.replace('.', '', dot_count-1)
+            splitfilename = filename.split('.')[0]
+            if rep_symbol:
+                splitfilename = splitfilename.replace(rep_symbol, ' ').replace('    ', ' ').replace('   ', ' ').replace('  ', ' ')
+            splitfilename = splitfilename.split(' ')
+            if len(splitfilename) < date_pos:
+                break 
+            datesplit = splitfilename[date_pos]
+            if date_splitter:
+                datesplit = datesplit.split(date_splitter)
+            else:
+                datesplit = [datesplit]
+            pass
+            if len(datesplit) > 0:
+                issue['year'] = datesplit[0]
+            if len(datesplit) > 1:
+                issue['month'] = datesplit[1]
+            if len(datesplit) > 2:
+                issue['day'] = datesplit[2]
+            if isNumber and (len(splitfilename)>number_pos):
+                issue['number'] = splitfilename[number_pos].replace('№','').strip()
+            if isNumber2 and (len(splitfilename) > number2_pos):
+                issue['number2'] = splitfilename[number2_pos].replace('(','').replace(')', '').strip()
+            pass
             break
         pass
-    pass
-    if isNameFound:
-        splitname = filename.split(' ')
-        split_date = splitname[dateStringOffset].split('-')
-        issue['year'] = split_date[0].split('.')[0]
-        if len(split_date) > 1:
-            issue['month'] = split_date[1].split('.')[0]
-        if len(split_date) > 2:
-            issue['day'] = split_date[2].split('.')[0]
-        if('№' in filename):
-            issue['number'] = filename.split('№ ')[-1].split(' ')[0].split('.')[0]
-            if ('(' in filename) and (')' in filename):
-                issue['number2'] = filename.split('(')[-1].split(')')[0]
-            pass
-        pass
-        issue['ext'] = filename.split('.')[-1]
     pass
     return issue

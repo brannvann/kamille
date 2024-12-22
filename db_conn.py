@@ -49,11 +49,12 @@ class db_conn:
             number2 = issueInfo['number2']
             filename = issueInfo['filename']
             filepath = issueInfo['path']
+            ext = issueInfo['ext']
             ins = f"""
-                INSERT INTO issues (name, year, month, day, number, number2, filename, filepath)
-                VALUES(?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO issues (name, year, month, day, number, number2, filename, filepath, ext)
+                VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
             """
-            cursor.execute(ins, (name, year, month, day, number, number2, filename, filepath))
+            cursor.execute(ins, (name, year, month, day, number, number2, filename, filepath, ext))
             if autocommit:
                 self.connection.commit()
             return True
@@ -65,7 +66,7 @@ class db_conn:
         return
     
     def getIssueNames(self):
-        sql = "SELECT DISTINCT name FROM issues"
+        sql = "SELECT DISTINCT name FROM issues ORDER BY name"
         cursor = self.connection.cursor()
         names = ['все']
         for row in cursor.execute(sql):
@@ -75,9 +76,9 @@ class db_conn:
     def getYears(self, name):
         sql = "SELECT DISTINCT year FROM issues WHERE id > 0"
         if name and (name != 'все'):
-            sql = f"{sql} AND name='{name}'"
+            sql = f"{sql} AND name='{name}' "
+        sql = f"{sql} ORDER BY year"
         cursor = self.connection.cursor()
-        #years = ['все'].append([row[0] for row in cursor.execute(sql)])
         years = ['все']
         for row in cursor.execute(sql):
             years.append(row[0])
@@ -88,7 +89,8 @@ class db_conn:
         if name and (name != 'все'):
             sql = f"{sql} AND name='{name}' "
         if year and (year != 'все'):
-            sql = f"{sql} AND year='{year}'"
+            sql = f"{sql} AND year='{year}' "
+        sql = f"{sql} ORDER BY month"
         cursor = self.connection.cursor()
         months = ['все']
         for row in cursor.execute(sql):
@@ -103,13 +105,14 @@ class db_conn:
             sql = f"{sql} AND year='{year}' "
         if month and (month != 'все'):
             sql = f"{sql} AND month='{month}' "
+        sql = f"{sql} ORDER BY day"
         cursor = self.connection.cursor()
         days = ['все']
         for row in cursor.execute(sql):
             days.append(row[0])
         return days
 
-    def loadIssues(self, name=None, year=None, month=None, day=None, limit=100):
+    def loadIssues(self, name=None, year=None, month=None, day=None, limit=1000):
         issues = []
         sql = """ 
             SELECT id, name, year, month, day, number, number2, filename, filepath, ext
@@ -123,6 +126,7 @@ class db_conn:
             sql = f"{sql} AND month='{month}' "
         if day and (day != 'все'):
             sql = f"{sql} AND day='{day}' "
+        sql = f"{sql} ORDER BY name, year, month, day, number "
         if limit:
             sql = f"{sql} LIMIT {limit}"
         cursor = self.connection.cursor()

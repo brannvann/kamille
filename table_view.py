@@ -1,6 +1,7 @@
 import tkinter as tk
 import tkinter.ttk as ttk
 
+# создать таблицу номеров газет, журналов и пр. 
 def createIssueTable(master, settings):
     columns = ("#1", "#2", "#3", "#4", "#5", "#6","#7", "#8", "#9")
     treew = ttk.Treeview(master, show='headings', columns=columns)
@@ -22,9 +23,13 @@ def createIssueTable(master, settings):
     pass
     return treew
 
+# добавление записи
 def addIssueToTable(treew:ttk.Treeview, issue):
-    treew.insert("", tk.END, values=(issue['name'], issue['year'], issue['month'], issue['day'], 
-        issue['number'], issue['number2'], issue['ext'] or '-', issue['path']))
+    if issue['ext'] in ['pdf', 'djvu', 'Djvu', 'djv', None]:
+        treew.insert("", tk.END, values=(issue['name'], issue['year'], issue['month'], issue['day'], 
+            issue['number'], issue['number2'], issue['ext'] or '-', issue['path']))
+    else:
+        print(f"file type '.{issue['ext']}' is not supported")
     pass
 
 

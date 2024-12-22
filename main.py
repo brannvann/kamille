@@ -47,8 +47,6 @@ class NewsBrowser(tk.Tk):
         self.tabs.grid(row=0,column=0,sticky='nswe')
 
 
-
-
 if __name__ == '__main__':
     app = NewsBrowser()
     app.mainloop()

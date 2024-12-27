@@ -156,3 +156,4 @@ cython_debug/
 
 *.json
 *.db
+temp

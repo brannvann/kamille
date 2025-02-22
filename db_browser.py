@@ -4,12 +4,14 @@ import subprocess
 import tkinter.ttk as ttk
 from db_conn import db_conn
 from table_view import createIssueTable, addIssueToTable
+import tkinter.filedialog as fd
 
 class DbSqlite3Browser(ttk.Frame):
     settings = {
         'workdir' : '/home',
         'column_width' : [],
-        'limit' : 20
+        'limit' : 20,
+        'db_files' : []
     }
     settings_fname = 'settings_db_browser.json'
     conn = None
@@ -33,6 +35,8 @@ class DbSqlite3Browser(ttk.Frame):
         try:
             with open(self.settings_fname, "r") as ifs:
                 self.settings = json.load(ifs)
+            if ('db_files' not in self.settings.keys()):
+                self.settings['db_files'] = []
         except:
             print(f"cannot read settings")
             return False
@@ -41,37 +45,44 @@ class DbSqlite3Browser(ttk.Frame):
     def BuildGUI(self):
         self.rowconfigure(0,weight=0)
         self.rowconfigure(1,weight=1)
-        for col_indx in range(10):
+        for col_indx in range(12):
             self.columnconfigure(col_indx, weight=0)    
-        self.columnconfigure(10,weight=1)
+        self.columnconfigure(12,weight=1)
+
+        self.labelb = ttk.Label(self, text='База ')
+        self.labelb.grid(row=0, column=0, sticky=tk.E)
+        self.db_names = ttk.Combobox(self)
+        self.db_names.grid(row=0, column=1, sticky=tk.E)
+        self.db_names.bind('<<ComboboxSelected>>', lambda event: self.updateDB())
+
         self.label1 = ttk.Label(self, text='Издание ')
-        self.label1.grid(row=0, column=0, sticky=tk.E)
+        self.label1.grid(row=0, column=2, sticky=tk.E)
         self.names = ttk.Combobox(self)
-        self.names.grid(row=0, column=1, sticky=tk.E)
+        self.names.grid(row=0, column=3, sticky=tk.E)
         self.names.bind('<<ComboboxSelected>>', lambda event: self.updateData())
         self.label2 = ttk.Label(self, text='год ')
-        self.label2.grid(row=0, column=2, sticky=tk.E)
+        self.label2.grid(row=0, column=4, sticky=tk.E)
         self.year = ttk.Combobox(self)
-        self.year.grid(row=0, column=3, sticky=tk.E)
+        self.year.grid(row=0, column=5, sticky=tk.E)
         self.year.bind('<<ComboboxSelected>>', lambda event: self.updateData())
         self.label3 = ttk.Label(self, text='месяц ')
-        self.label3.grid(row=0, column=4, sticky=tk.E)
+        self.label3.grid(row=0, column=6, sticky=tk.E)
         self.month = ttk.Combobox(self)
-        self.month.grid(row=0, column=5, sticky=tk.E)
+        self.month.grid(row=0, column=7, sticky=tk.E)
         self.month.bind('<<ComboboxSelected>>', lambda event: self.updateData())
         self.label4 = ttk.Label(self, text='день ')
-        self.label4.grid(row=0, column=6, sticky=tk.E)
+        self.label4.grid(row=0, column=8, sticky=tk.E)
         self.day = ttk.Combobox(self)
-        self.day.grid(row=0, column=7, sticky=tk.E)
+        self.day.grid(row=0, column=9, sticky=tk.E)
         self.day.bind('<<ComboboxSelected>>', lambda event: self.updateData())
         self.label5 = ttk.Label(self, text='лимит ')
-        self.label5.grid(row=0, column=8, sticky=tk.E)
+        self.label5.grid(row=0, column=10, sticky=tk.E)
         self.limit = tk.Entry(self, text='лимит')
-        self.limit.grid(row=0, column=9, sticky=tk.E)
+        self.limit.grid(row=0, column=11, sticky=tk.E)
         self.updateBtn = tk.Button(self, text='Обновить', command=self.updateData)
-        self.updateBtn.grid(row=0, column=10, sticky=tk.E)
+        self.updateBtn.grid(row=0, column=12, sticky=tk.E)
         self.treew = createIssueTable(self, self.settings)
-        self.treew.grid(row=1, column=0, columnspan=11, sticky='nswe')
+        self.treew.grid(row=1, column=0, columnspan=13, sticky='nswe')
 
     def onTableClick(self, event):
         curitem = self.treew.focus()
@@ -83,6 +94,25 @@ class DbSqlite3Browser(ttk.Frame):
         cols = [self.treew.column(f'#{indx}','width') for indx in range(1,9)]
         self.settings['column_width'] = cols
         self.SaveSetting()
+
+
+    def updateDbNames(self):
+        curdbname = self.db_names.get()
+        names = self.settings['db_files']
+        names.append('добавить')
+        self.db_names.configure(values = names)
+        if curdbname and (curdbname in names):
+            self.db_names.set(curdbname)
+        else:
+            pass
+        pass
+
+    def updateDB(self):
+        curdbname = self.db_names.get()
+        if curdbname == 'добавить':
+            pass
+        pass
+        self.db_names.set(curdbname)
 
     def updateNames(self):
         curname = self.names.get()
@@ -125,6 +155,7 @@ class DbSqlite3Browser(ttk.Frame):
         pass
 
     def updateData(self):
+        self.updateDbNames()
         self.updateNames()
         self.updateYears()
         self.updateMonths()

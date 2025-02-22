@@ -9,7 +9,7 @@ from ocr_widget import OcrWidget
 
 class NewsBrowser(tk.Tk):
     settings = {
-        'wnd_width' : '1280',
+        'wnd_width' : '1600',
         'wnd_height' : '800'
     }
     settings_fname = 'settings.json'

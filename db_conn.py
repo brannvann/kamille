@@ -24,7 +24,8 @@ class db_conn:
                 number2 TEXT,
                 filename TEXT,
                 filepath TEXT,
-                ext TEXT
+                ext TEXT,
+                filesize INTEGER
             )
         """
         cursor.execute(sql)
@@ -50,11 +51,12 @@ class db_conn:
             filename = issueInfo['filename']
             filepath = issueInfo['path']
             ext = issueInfo['ext']
+            filesize = issueInfo.get('filesize', 0)
             ins = f"""
-                INSERT INTO issues (name, year, month, day, number, number2, filename, filepath, ext)
-                VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO issues (name, year, month, day, number, number2, filename, filepath, ext, filesize)
+                VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """
-            cursor.execute(ins, (name, year, month, day, number, number2, filename, filepath, ext))
+            cursor.execute(ins, (name, year, month, day, number, number2, filename, filepath, ext, filesize))
             if autocommit:
                 self.connection.commit()
             return True

@@ -1,0 +1,37 @@
+Спортивные игры:
+  Название:
+    value: 'Спортивные игры'
+    regexp: false
+  год:
+    value: '(\d{4}),'
+    regexp: true
+  месяц:
+    value: ',\s*(\d+)\s*\('
+    regexp: true
+  номер:
+    value: ',\s*(\d+)\s*\('
+    regexp: true
+  сквозной номер:
+    value: '\((\d+)\)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Спортивные игры 1976, 01 (248).pdf'
+
+Советский спорт:
+  Название:
+    value: 'Советский спорт'
+    regexp: false
+  год:
+    value: '(\d{4})-'
+    regexp: true
+  номер:
+    value: '-(\d+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Советский спорт - 1963-001.pdf'

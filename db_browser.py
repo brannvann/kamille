@@ -6,6 +6,8 @@ from db_conn import db_conn
 from table_view import createIssueTable, addIssueToTable
 import tkinter.filedialog as fd
 
+from db_update import DbUpdater
+
 class DbSqlite3Browser(ttk.Frame):
     settings = {
         'workdir' : '/home',
@@ -79,7 +81,7 @@ class DbSqlite3Browser(ttk.Frame):
         self.label5.grid(row=0, column=10, sticky=tk.E)
         self.limit = tk.Entry(self, text='лимит')
         self.limit.grid(row=0, column=11, sticky=tk.E)
-        self.updateBtn = tk.Button(self, text='Обновить', command=self.updateData)
+        self.updateBtn = tk.Button(self, text='Добавить файлы', command=self.addFilesToDB)
         self.updateBtn.grid(row=0, column=12, sticky=tk.E)
         self.treew = createIssueTable(self, self.settings)
         self.treew.grid(row=1, column=0, columnspan=13, sticky='nswe')
@@ -155,7 +157,7 @@ class DbSqlite3Browser(ttk.Frame):
         pass
 
     def updateData(self):
-        self.updateDbNames()
+        #self.updateDbNames()
         self.updateNames()
         self.updateYears()
         self.updateMonths()
@@ -166,4 +168,10 @@ class DbSqlite3Browser(ttk.Frame):
         for issue in issues:
             addIssueToTable(self.treew, issue)    
         pass
+
+    def addFilesToDB(self):
+        if dirpath := fd.askdirectory(title='каталог с pdf', initialdir=(self.settings['workdir'])):
+            self.settings['workdir'] = dirpath
+            dlg = DbUpdater(self, dirpath=dirpath)
+        return
     

@@ -32,6 +32,14 @@ class db_conn:
         self.connection.commit()
         pass
 
+    def isIssueSaved(self, filepath:str)->bool:
+        sql = "SELECT id FROM issues WHERE filepath = ?"
+        cursor = self.connection.cursor()
+        res = cursor.execute(sql, (filepath,))
+        if not res.fetchone():
+            return False
+        return True 
+
     def saveIssue(self, issueInfo, autocommit=False)->bool:
         filename = issueInfo['filename']
         filepath = issueInfo['path']
@@ -62,6 +70,24 @@ class db_conn:
             return True
         pass
         return False
+
+    def updateIssue(self, filepath, column, new_value)->bool:
+        flds = {
+            "#1" : 'name',
+            "#2" : 'year',
+            "#3" : 'month',
+            "#4" : 'day',
+            "#5" : 'number',
+            "#6" : 'number2'
+        }
+        field = flds.get(column)
+        if field is None:
+            return False
+        sql = f"UPDATE issues SET {field}=? WHERE filepath=?"
+        cursor = self.connection.cursor()
+        cursor.execute(sql, (new_value, filepath,))
+        self.commit()
+        return cursor.rowcount > 0
 
     def commit(self):
         self.connection.commit()

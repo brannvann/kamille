@@ -5,6 +5,8 @@ import tkinter.ttk as ttk
 from db_conn import db_conn
 from table_view import createIssueTable, addIssueToTable
 import tkinter.filedialog as fd
+import os
+import shutil
 
 from db_update import DbUpdater
 
@@ -23,6 +25,8 @@ class DbSqlite3Browser(ttk.Frame):
         super().__init__(master, border=border, borderwidth=borderwidth, class_=class_, cursor=cursor, height=height, 
                          name=name, padding=padding, relief=relief, style=style, takefocus=takefocus, width=width)
         self.conn = conn
+        self.lastSaveDir = os.path.expanduser('~')
+        self.sortDirections = {}
         self.LoadSettings()
         self.BuildGUI()
         self.updateData()
@@ -85,18 +89,117 @@ class DbSqlite3Browser(ttk.Frame):
         self.updateBtn.grid(row=0, column=12, sticky=tk.E)
         self.treew = createIssueTable(self, self.settings)
         self.treew.grid(row=1, column=0, columnspan=13, sticky='nswe')
+        self.contextMenu = tk.Menu(self.treew, tearoff=0)
+        self.contextMenu.add_command(label='Открыть', command=self.OpenIssue)
+        self.contextMenu.add_command(label='Сохранить как', command=self.saveAs)
+        self.treew.bind('<Button-3>', self.showContextMenu)
+        self.treew.bind('<Double-1>', self.editCell)
+        self.treew.bind('<Button-1>', self.sortColumn)
 
-    def onTableClick(self, event):
+    def OpenIssue(self):
         curitem = self.treew.focus()
-        fpath = self.treew.item(curitem)['values'][-1]
+        fpath = self.treew.item(curitem)['values'][7]
         subprocess.call(('xdg-open', fpath))
+        return
+
+    def showContextMenu(self, event):
+        item = self.treew.identify_row(event.y)
+        if item:
+            if item not in self.treew.selection():
+                self.treew.selection_set(item)
+            self.treew.focus(item)
+            self.contextMenu.tk_popup(event.x_root, event.y_root)
         pass
+        return
+
+    def saveAs(self):
+        selection = self.treew.selection()
+        if not selection:
+            return
+        savedir = fd.askdirectory(title='Выбрать каталог для сохранения', initialdir=self.lastSaveDir)
+        if not savedir:
+            return
+        for item in selection:
+            fpath = self.treew.item(item)['values'][7]
+            if not os.path.isfile(fpath):
+                continue
+            filename = os.path.basename(fpath)
+            savepath = os.path.join(savedir, filename)
+            shutil.copy2(fpath, savepath)
+        pass
+        self.lastSaveDir = savedir
+        return
+
+    def editCell(self, event):
+        region = self.treew.identify('region', event.x, event.y)
+        if region != 'cell':
+            return
+        item = self.treew.identify_row(event.y)
+        column = self.treew.identify_column(event.x)
+        if column == '#8':
+            return self.OpenIssue()
+        if not item:
+            return
+        x, y, width, height = self.treew.bbox(item, column)
+        value = self.treew.set(item, column)
+        self.editEntry = ttk.Entry(self.treew)
+        self.editEntry.place(x=x, y=y, width=width, height=height)
+        self.editEntry.insert(0, value)
+        self.editEntry.select_range(0, tk.END)
+        self.editEntry.focus_set()
+        self.editItem = item
+        self.editColumn = column
+        self.editEntry.bind('<Return>', self.saveCell)
+        self.editEntry.bind('<Escape>', self.cancelEdit)
+        self.editEntry.bind('<FocusOut>', self.saveCell)
+        return
+
+    def saveCell(self, event=None):
+        if not hasattr(self, 'editEntry') or not self.editEntry:
+            return
+        newValue = self.editEntry.get()
+        item = self.editItem
+        column = self.editColumn
+        oldValue = self.treew.set(item, column)
+        self.editEntry.destroy()
+        self.editEntry = None
+        if newValue != oldValue:
+            self.treew.set(item, column, newValue)
+            self.onCellChanged(item, column, newValue)
+        pass
+        return
+
+    def cancelEdit(self, event=None):
+        if hasattr(self, 'editEntry') and self.editEntry:
+            self.editEntry.destroy()
+            self.editEntry = None
+        pass
+        return
+
+    def onCellChanged(self, item, column, newValue):
+        fpath = self.treew.item(item)['values'][7]
+        self.conn.updateIssue(fpath, column, newValue)
+        return
+
+    def sortColumn(self, event):
+        region = self.treew.identify_region(event.x, event.y)
+        if region != 'heading':
+            return
+        column = self.treew.identify_column(event.x)
+        # направление сортировки
+        reverse = self.sortDirections.get(column, False)
+        self.sortDirections[column] = not reverse
+        items = [(self.treew.set(item, column), item) for item in self.treew.get_children('')]
+        items.sort(key=lambda x: x[0].casefold(), reverse=reverse)
+        # Переставляем строки
+        for index, (_, item) in enumerate(items):
+            self.treew.move(item, '', index)
+        return 'break'
 
     def onTableBtnRelease(self, event):
         cols = [self.treew.column(f'#{indx}','width') for indx in range(1,9)]
         self.settings['column_width'] = cols
         self.SaveSetting()
-
 
     def updateDbNames(self):
         curdbname = self.db_names.get()
@@ -157,7 +260,6 @@ class DbSqlite3Browser(ttk.Frame):
         pass
 
     def updateData(self):
-        #self.updateDbNames()
         self.updateNames()
         self.updateYears()
         self.updateMonths()

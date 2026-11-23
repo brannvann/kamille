@@ -20,18 +20,491 @@
   пример:
     value: 'Спортивные игры 1976, 01 (248).pdf'
 
-Советский спорт:
+Ауто 1912:
   Название:
-    value: 'Советский спорт'
+    value: 'Ауто'
     regexp: false
   год:
-    value: '(\d{4})-'
+    value: '_(\d{4}),'
     regexp: true
   номер:
-    value: '-(\d+)'
+    value: '_№(\d+)'
     regexp: true
   расширение:
     value: '\.([a-zA-Z0-9]+)$'
     regexp: true
   пример:
-    value: 'Советский спорт - 1963-001.pdf'
+    value: 'Газета_«Ауто»._1912,_№01.pdf'
+
+Известия физкультуры 1924-1927:
+  Название:
+    value: 'Известия физической культуры'
+    regexp: false
+  год:
+    value: ' (\d{4}),'
+    regexp: true
+  номер:
+    value: ' № ([0-9\-]+).'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Выпуски за 1924 год 1924, № 1.pdf'
+
+К спорту 1914-1916:
+  Название:
+    value: 'Газета "Къ спорту!"'
+    regexp: false
+  номер:
+    value: '([0-9\-]+)[.]'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: '№42, приложение - газета №15.pdf'
+
+К спорту 1911-1917:
+  Название:
+    value: 'Газета "Къ спорту!"'
+    regexp: false
+  год:
+    value: '(\d{4})-'
+    regexp: true
+  месяц:
+    value: '-(\d{2})-'
+    regexp: true
+  день:
+    value: '-(\d{2}) '
+    regexp: true    
+  номер:
+    value: '([0-9\-]+)[.]'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Къ спорту 1911-12-03 № 01.pdf'    
+
+Лёгкая атлетика:
+  Название:
+    value: 'Лёгкая атлетика'
+    regexp: false
+  год:
+    value: '(\d{4})_'
+    regexp: true
+  месяц:
+    value: '([0-9\-]+)[.]'
+    regexp: true
+  номер:
+    value: '([0-9\-]+)[.]'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'LA_2001_08-09.pdf'
+
+Самокат 1984-1904:
+  Название:
+    value: 'Самокатъ'
+    regexp: false
+  год:
+    value: '(\d{4}),'
+    regexp: true
+  номер:
+    value: ' № (\d+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Автомобильное дело _1894, № 1.pdf'
+
+Самокат и мотор 1905:
+  Название:
+    value: 'Самокатъ и моторъ'
+    regexp: false
+  год:
+    value: '(\d{4}),'
+    regexp: true
+  номер:
+    value: ' № (\d+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Автомобильное дело _1905, № 1.pdf'    
+
+Автомобильное дело 1906-1910:
+  Название:
+    value: 'Автомобильное дело'
+    regexp: false
+  год:
+    value: '(\d{4}),'
+    regexp: true
+  номер:
+    value: ' № (\d+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Автомобильное дело _1906, № 1.pdf'  
+
+Известия спорта 1922-1923:
+  Название:
+    value: 'Известия спорта'
+    regexp: false
+  год:
+    value: '(\d{4}),'
+    regexp: true
+  номер:
+    value: ' № ([0-9-]+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Советский спорт : московский выпуск_1922, № 1.pdf'
+
+Красный спорт 1924-1940:
+  Название:
+    value: 'Красный спорт'
+    regexp: false
+  год:
+    value: '(\d{4}),'
+    regexp: true
+  номер:
+    value: ' № ([0-9-()]+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Советский спорт : московский выпуск_1924, № 1.pdf'
+
+Красный спорт спецвыпуски:
+  Название:
+    value: 'Красный спорт'
+    regexp: false
+  год:
+    value: '(\d{4}),'
+    regexp: true
+  месяц:
+    value: ' ([a-я]+)[.]+pdf'
+    regexp: true
+  день:
+    value: '([0-9]+) '
+    regexp: true
+  номер:
+    value: 'спец выпуск'
+    regexp: false
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Советский спорт : московский выпуск_1935, спец. вып. 10 янв.pdf'
+
+Красный спорт Фотохроника:
+  Название:
+    value: 'Красный спорт фотохроника'
+    regexp: false
+  год:
+    value: '(\d{4}),'
+    regexp: true
+  номер:
+    value: ' № ([0-9-()]+)'
+    regexp: false
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Советский спорт : московский выпуск_1933, прил. Фото хроника к № 8.pdf'
+
+Красный спорт Выездные 1934:
+  Название:
+    value: 'Красный спорт выездн ред'
+    regexp: false
+  год:
+    value: '(\d{4}),'
+    regexp: true
+  месяц:
+    value: ' ([a-я]+)[.]+pdf'
+    regexp: true
+  номер:
+    value: ' № ([0-9-()]+)'
+    regexp: false
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Советский спорт : московский выпуск_1934, выездн ред Красный спорт на Спартакиаде техникумов физкультуры № 3 февр.pdf'
+
+Красный спорт Выездные 1937-1940:
+  Название:
+    value: 'Красный спорт выездн ред'
+    regexp: false
+  год:
+    value: '(\d{4}),'
+    regexp: true
+  месяц:
+    value: ' ([a-я]+)[.]+pd'
+    regexp: true
+  день:
+    value: ' ([0-9]+) [a-я]'
+    regexp: true
+  номер:
+    value: ' № ([0-9-()]+)'
+    regexp: false
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Советский спорт : московский выпуск_1938, выездн ред Красный спорт на юбилейной спартакиаде РККА, ВМФ и Динамо № 9 13 авг.pd.pdf'
+
+Спартак 1924-1939:
+  Название:
+    value: 'Спартак'
+    regexp: false
+  год:
+    value: '(\d{4}),'
+    regexp: true
+  месяц:
+    value: ' ([a-я]+)[.]+pd'
+    regexp: true
+  день:
+    value: ' ([0-9]+) [a-я]'
+    regexp: true
+  номер:
+    value: ' № ([0-9-()_]+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Спартак : городская и областная физкультурная газета_1924, № 1 , 01 мая.pdf'
+
+Всевобуч и спорт 1922-1923:
+  Название:
+    value: 'Всевобуч и спорт'
+    regexp: false
+  год:
+    value: '(\d{4})'
+    regexp: true
+  номер:
+    value: ' № ([0-9-()]+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Спорт : журнал физической культуры и спорта : Выпуски за 1922 год 1922, № 10.pdf'
+
+Спортивная неделя 1915:
+  Название:
+    value: 'Спортивная неделя'
+    regexp: false
+  год:
+    value: '(\d{4})'
+    regexp: true
+  номер:
+    value: ' № ([0-9]+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: '1915, № 2.pdf'
+
+Sports (Латвия) 1955-1990:
+  Название:
+    value: 'Sports (Латвия)'
+    regexp: false
+  год:
+    value: '(\d{4})'
+    regexp: true
+  номер:
+    value: '-([0-9,]+)\.'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Sports (Латвия) - 1968-001.pdf'
+
+Велосипедистъ 1892-1896:
+  Название:
+    value: 'Велосипедистъ'
+    regexp: false
+  год:
+    value: '(\d{4})'
+    regexp: true
+  номер:
+    value: '№ ([0-9-]+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Выпуски за 1892 год 1892, № 1.pdf'
+
+Московская спортивная неделя 1961-72:
+  Название:
+    value: 'Московская спортивная неделя'
+    regexp: false
+  год:
+    value: '(\d+)\.pdf'
+    regexp: true
+  день:
+    value: '_(\d+).'
+    regexp: true
+  месяц:
+    value: '\.(\d+)\.'
+    regexp: true    
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: '01_01.07.61.pdf'
+
+Русский спорт 1909-1919:
+  Название:
+    value: 'Русский спорт'
+    regexp: false
+  год:
+    value: '(\d{4})\.'
+    regexp: true
+  месяц:
+    value: '\.(\d{2})\.'
+    regexp: true
+  день:
+    value: '\.(\d{2}),'
+    regexp: true    
+  номер:
+    value: '№([0-9\-]+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Русскiй спортъ 1909.07.26, №05.pdf'   
+
+Советский спорт 1947-1959:
+  Название:
+    value: 'Советский спорт'
+    regexp: false
+  год:
+    value: ' (\d{4})-'
+    regexp: true
+  месяц:
+    value: '-(\d{2})-'
+    regexp: true
+  день:
+    value: '-(\d{2}) '
+    regexp: true    
+  номер:
+    value: '№ (\d+)'
+    regexp: true
+  сквозной номер:
+    value: '\((\d+)\)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Советский спорт 1947-01-04 № 001 (01293).pdf'
+
+Советский спорт 1960-1989:
+  Название:
+    value: 'Советский спорт'
+    regexp: false
+  год:
+    value: ' (\d{4})-'
+    regexp: true
+  номер:
+    value: '-([0-9-]+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Советский спорт - 1962-001'
+
+
+Спортивная жизнь России 1977-2011:
+  Название:
+    value: 'Спортивная жизнь России'
+    regexp: false
+  год:
+    value: ' (\d{4})-'
+    regexp: true
+  номер:
+    value: '-([0-9-]+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Спортивная жизнь России - 1977-05.pdf'
+
+Спортъ 1900-1908:
+  Название:
+    value: 'Спортъ'
+    regexp: false
+  год:
+    value: ' (\d{4})\.'
+    regexp: true
+  месяц:
+    value: '\.(\d{2})\.'
+    regexp: true
+  день:
+    value: '\.(\d{2}),'
+    regexp: true    
+  номер:
+    value: '№([0-9-]+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Спортъ 1900.01.14, №01.pdf'
+
+Циклист 1895-1904:
+  Название:
+    value: 'Циклист'
+    regexp: false
+  год:
+    value: ' (\d{4}),'
+    regexp: true
+  номер:
+    value: '№ ([0-9-]+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Циклист : иллюстрированный журнал всех видов спорта, автомобилизма и фотографии : Выпуски за 1904 год 1904, № 1.pdf'
+
+
+Физкультура и спорт 1928-2018:
+  Название:
+    value: 'Физкультура и спорт'
+    regexp: false
+  год:
+    value: ' (\d{4})-'
+    regexp: true
+  номер:
+    value: '-([0-9-]+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Физкультура и спорт - 1992-02.pdf'
+
+
+
+

@@ -54,7 +54,7 @@ class DbUpdater(tk.Toplevel):
         self.geometry(geometry)
         self.BuildGUI()
         if sash := self.settings.get('sash'):
-            self.after(100, lambda: self.paned.sash_place(0, sash, 0))
+            self.after(300, lambda: self.paned.sash_place(0, sash, 0))
         self.loadPresets()
         self.InitGUI()
 
@@ -93,6 +93,7 @@ class DbUpdater(tk.Toplevel):
         self.fileList.pack(side='left', fill='both', expand=True)
         self.fileList.bind('<<ListboxSelect>>', self.onFileSelected)
         self.fileList.bind('<Delete>', self.removeFiles)
+        self.fileList.bind('<Control-a>', self.selectAllFiles)
         self.fileScrollbar = ttk.Scrollbar(self.fileListFrame, orient='vertical', command=self.fileList.yview)
         self.fileScrollbar.pack(side='right', fill='y')
         self.fileList.configure(yscrollcommand=self.fileScrollbar.set)
@@ -102,8 +103,10 @@ class DbUpdater(tk.Toplevel):
         self.buttonsFrame.grid(row=2, column=0, columnspan=2, sticky='ew', pady=(5, 0))
         self.removeBtn = ttk.Button(self.buttonsFrame, text='Удалить из списка', command=self.removeFiles)
         self.addSelectedBtn = ttk.Button(self.buttonsFrame, text='Добавить в базу выбранное', command=self.addSelectedFiles)
+        self.removeAllBtn = ttk.Button(self.buttonsFrame, text='Очистить список', command=self.removeAllFiles)
         self.addAllBtn = ttk.Button(self.buttonsFrame, text='Добавить в базу всё', command=self.addAllFiles)
         self.removeBtn.pack(side='left', fill='x', expand=True, padx=(0, 3))
+        self.removeAllBtn.pack(side='left', fill='x', expand=True, padx=3)
         self.addSelectedBtn.pack(side='left', fill='x', expand=True, padx=3)
         self.addAllBtn.pack(side='left', fill='x', expand=True, padx=(3, 0))
 
@@ -220,7 +223,7 @@ class DbUpdater(tk.Toplevel):
         if dirpath := fd.askdirectory(title='каталог pdf', initialdir=(self.settings['workdir'])):
             self.dirName.set(dirpath)
             self.settings['workdir'] = dirpath
-            self.fileList.delete(0, tk.END)
+            #self.fileList.delete(0, tk.END)
             self.ProcessDir(dirpath)
             self.SaveSetting()  
         pass
@@ -229,8 +232,15 @@ class DbUpdater(tk.Toplevel):
     def ProcessDir(self, dirpath):
         for root, dirs, files in os.walk(dirpath):
             for fname in files:
-                fpath = os.path.join(root, fname)
-                self.fileList.insert(tk.END, fpath)
+                fext = fname.split('.')[-1]
+                if fext.lower() in ['pdf', 'djvu']: 
+                    fpath = os.path.join(root, fname)
+                    self.fileList.insert(tk.END, fpath)
+                    if self.conn.isIssueSaved(fpath):
+                        index = self.fileList.size() - 1
+                        self.fileList.itemconfig(index, background='lightgreen')
+                    pass
+                pass
             pass
             for subdir in dirs:
                 self.ProcessDir(subdir)
@@ -246,6 +256,7 @@ class DbUpdater(tk.Toplevel):
         hasFiles = self.fileList.size() > 0
         hasSelection = bool(self.fileList.curselection())
         self.removeBtn.configure(state='normal' if hasSelection else 'disabled')
+        self.removeAllBtn.configure(state='normal' if hasFiles else 'disabled')
         self.addSelectedBtn.configure(state='normal' if hasSelection else 'disabled')
         self.addAllBtn.configure(state='normal' if hasFiles else 'disabled')
 
@@ -253,7 +264,14 @@ class DbUpdater(tk.Toplevel):
         selection = self.fileList.curselection()
         for index in reversed(selection):
             self.fileList.delete(index)
-        self.updateButtonsState()  
+        self.updateButtonsState() 
+
+    def removeAllFiles(self, event=None):
+        self.fileList.delete(0, tk.END)
+
+    def selectAllFiles(self, event=None):
+        self.fileList.selection_set(0, tk.END)
+        return 'break'
 
     def addSelectedFiles(self):
         selection = self.fileList.curselection()

@@ -46,7 +46,7 @@ class NewsBrowser(tk.Tk):
         self.dir_frame = DirBrowser(self.tabs, conn=self.conn)
         self.db_frame = DbSqlite3Browser(self.tabs, conn=self.conn)
         self.ocr_frame = OcrWidget(self.tabs)
-        self.tabs.add(self.dir_frame, text="каталог", sticky='nswe')
+        #self.tabs.add(self.dir_frame, text="каталог", sticky='nswe')
         self.tabs.add(self.db_frame, text="База Sqlite3", sticky='nswe')
         self.tabs.add(self.ocr_frame, text ="OCR", sticky='nswe')
         self.tabs.grid(row=0,column=0,sticky='nswe')

@@ -14,7 +14,7 @@ def createIssueTable(master, settings):
     treew.heading("#7", text = 'тип')
     treew.heading("#8", text = 'путь к файлу')
     treew.bind('<ButtonRelease-1>', master.onTableBtnRelease)
-    treew.bind('<Double-1>', master.onTableClick)
+    #treew.bind('<Double-1>', master.onTableClick)
     if 'column_width' in settings.keys():
         cols = settings['column_width']
         for col_indx, col_width in enumerate(cols):

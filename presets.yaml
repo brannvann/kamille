@@ -1,7 +1,67 @@
-Спортивные игры:
+Название год-месяц-день № номер.pdf:
   Название:
-    value: 'Спортивные игры'
+    value: '^(.*?)\s+\d'
+    regexp: true
+  год:
+    value: '(\d{4})-'
+    regexp: true
+  месяц:
+    value: '-(\d{2})-'
+    regexp: true
+  день:
+    value: '-(\d{2}) '
+    regexp: true    
+  номер:
+    value: '([0-9\-]+)[.]'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Къ спорту 1911-12-03 № 01.pdf'  
+
+Название год № номер число (название месяца).pdf:
+  Название:
+    value: 'Название (вставьте своё)'
     regexp: false
+  год:
+    value: '(\d{4})'
+    regexp: true
+  месяц:
+    value: '([а-я]+).\)'
+    regexp: true
+  день:
+    value: '\((\d{1,2})\s'
+    regexp: true    
+  номер:
+    value: '№\s*(\d+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Футболист 1913, № 10 (1 окт.).pdf'  
+
+Название год № номер:
+  Название:
+    value: 'Название (вставьте своё)'
+    regexp: false
+  год:
+    value: '(\d{4}),'
+    regexp: true
+  номер:
+    value: ' № (\d+)'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'Автомобильное дело _1894, № 1.pdf'
+
+Название год номер (сквозной номер).pdf:
+  Название:
+    value: '^(.*?)\s+\d'
+    regexp: true
   год:
     value: '(\d{4}),'
     regexp: true
@@ -19,6 +79,25 @@
     regexp: true
   пример:
     value: 'Спортивные игры 1976, 01 (248).pdf'
+
+Название год месяц.pdf:
+  Название:
+    value: 'Название журнала (поменяйте на своё)'
+    regexp: false
+  год:
+    value: '(\d{4})'
+    regexp: true
+  месяц:
+    value: '([0-9\-]+)[.]'
+    regexp: true
+  номер:
+    value: '([0-9\-]+)[.]'
+    regexp: true
+  расширение:
+    value: '\.([a-zA-Z0-9]+)$'
+    regexp: true
+  пример:
+    value: 'LA_2001_08-09.pdf'
 
 Ауто 1912:
   Название:
@@ -65,46 +144,6 @@
   пример:
     value: '№42, приложение - газета №15.pdf'
 
-К спорту 1911-1917:
-  Название:
-    value: 'Газета "Къ спорту!"'
-    regexp: false
-  год:
-    value: '(\d{4})-'
-    regexp: true
-  месяц:
-    value: '-(\d{2})-'
-    regexp: true
-  день:
-    value: '-(\d{2}) '
-    regexp: true    
-  номер:
-    value: '([0-9\-]+)[.]'
-    regexp: true
-  расширение:
-    value: '\.([a-zA-Z0-9]+)$'
-    regexp: true
-  пример:
-    value: 'Къ спорту 1911-12-03 № 01.pdf'    
-
-Лёгкая атлетика:
-  Название:
-    value: 'Лёгкая атлетика'
-    regexp: false
-  год:
-    value: '(\d{4})_'
-    regexp: true
-  месяц:
-    value: '([0-9\-]+)[.]'
-    regexp: true
-  номер:
-    value: '([0-9\-]+)[.]'
-    regexp: true
-  расширение:
-    value: '\.([a-zA-Z0-9]+)$'
-    regexp: true
-  пример:
-    value: 'LA_2001_08-09.pdf'
 
 Самокат 1984-1904:
   Название:

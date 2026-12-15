@@ -5,7 +5,6 @@ import json
 import tkinter.ttk as ttk
 
 from db_conn import db_conn
-from dir_browser import DirBrowser
 from db_browser import DbSqlite3Browser
 from ocr_widget import OcrWidget
 
@@ -43,10 +42,8 @@ class NewsBrowser(tk.Tk):
         self.rowconfigure(0,weight=1)
         self.columnconfigure(0,weight=1)
         self.tabs = ttk.Notebook(self, width=1280, height=960)
-        self.dir_frame = DirBrowser(self.tabs, conn=self.conn)
         self.db_frame = DbSqlite3Browser(self.tabs, conn=self.conn)
         #self.ocr_frame = OcrWidget(self.tabs)
-        #self.tabs.add(self.dir_frame, text="каталог", sticky='nswe')
         self.tabs.add(self.db_frame, text="База Sqlite3", sticky='nswe')
         #self.tabs.add(self.ocr_frame, text ="OCR", sticky='nswe')
         self.tabs.grid(row=0,column=0,sticky='nswe')
